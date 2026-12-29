@@ -11,18 +11,21 @@ jobs:
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - name: Set Node.js 16.x
-        uses: actions/setup-node@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
-          cache: 'yarn'
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
       - name: Build
-        run: yarn all
+        run: pnpm all
 
   test: # make sure the action works on a clean machine without building
     if: github.actor != 'dependabot[bot]'
@@ -33,15 +36,13 @@ jobs:
       AWS_REGION: us-east-1
       AWS_SECRETS_MANAGER_ENDPOINT_URL: http://localhost:4566
     services:
-      localstack:
-        image: localstack/localstack
-        env:
-          SERVICES: secretsmanager
+      floci:
+        image: floci/floci:latest
         ports:
           - 4566:4566
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup some sample credentials
         run: |
           aws --endpoint-url="$AWS_SECRETS_MANAGER_ENDPOINT_URL" secretsmanager create-secret \
